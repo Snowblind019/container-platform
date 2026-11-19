@@ -5,7 +5,7 @@ Phases 0 to 5 ran in GitHub Codespaces. Phases 6 to 12 ran on a k3d practice clu
 ## Phase 0: Setup
 
 ![S01: milestone](img/s01-milestone.png)
-<!-- ![S02: codespace docker](img/s02-codespace-docker.png) -->
+![S02: codespace docker](img/s02-codespace-docker.png)
 
 ## Phase 1: First image
 
