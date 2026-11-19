@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Never commit these
+secrets/
+*.key
+*.pem
+*.kubeconfig
+kubeconfig*
+k3s-token*
