@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: statusboard
+      POSTGRES_USER: statusboard
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U statusboard -d statusboard"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: postgres:17
+    entrypoint: ["sh", "-c"]
+    command:
+      - PGPASSWORD=$$(cat /run/secrets/db_password) psql -h db -U statusboard -d statusboard -v ON_ERROR_STOP=1 -f /migrations/001_init.sql
+    secrets: [db_password]
+    volumes:
+      - ./app/migrations:/migrations:ro
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: app
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    environment:
+      DB_HOST: db
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks: [frontend, backend]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  db-data:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
